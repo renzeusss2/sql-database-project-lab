@@ -3,3 +3,4 @@ obj/
 *.dacpac
 *.user
 deploy-script.sql
+deploy-script.sql

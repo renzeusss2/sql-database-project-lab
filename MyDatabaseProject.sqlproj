@@ -1,10 +1,17 @@
-<?xml version="1.0" encoding="utf-8"?>
 <Project DefaultTargets="Build">
-  <Sdk Name="Microsoft.Build.Sql" Version="2.4.0" />
+  <Sdk Name="Microsoft.Build.Sql" Version="2.0.0" />
   <PropertyGroup>
     <Name>MyDatabaseProject</Name>
     <DSP>Microsoft.Data.Tools.Schema.Sql.Sql170DatabaseSchemaProvider</DSP>
     <ModelCollation>1033, CI</ModelCollation>
     <ProjectGuid>B8678F05-BF4E-4274-B791-767B2990765A</ProjectGuid>
   </PropertyGroup>
+  <ItemGroup>
+    <PostDeploy Include="PostDeploy.sql" />
+  </ItemGroup>
+  <ItemGroup>
+    <Build Remove="Scripts\PostDeployment\seed-statuses.sql" />
+    <None Include="Scripts\PostDeployment\seed-statuses.sql" />
+    <Build Remove="PostDeploy.sql" />
+  </ItemGroup>
 </Project>
