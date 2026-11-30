@@ -2,3 +2,4 @@ bin/
 obj/
 *.dacpac
 *.user
+deploy-script.sql
