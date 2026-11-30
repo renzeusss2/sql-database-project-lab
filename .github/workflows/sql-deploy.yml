@@ -1,0 +1,53 @@
+name: Build and Deploy SQL Project
+on:
+  push:
+    branches: [main]
+  pull_request:
+    branches: [main]
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+    - uses: actions/checkout@v4
+    - name: Build SQL project
+      run: dotnet build ./MyDatabaseProject.sqlproj -o ./output
+    - name: Upload dacpac artifact
+      uses: actions/upload-artifact@v4
+      with:
+        name: dacpac
+        path: ./output/MyDatabaseProject.dacpac
+
+  deploy:
+    needs: build
+    runs-on: ubuntu-latest
+    services:
+      sql:
+        image: mcr.microsoft.com/mssql/server:2022-latest
+        env:
+          ACCEPT_EULA: Y
+          MSSQL_SA_PASSWORD: ${{ secrets.SQL_SA_PASSWORD }}
+        ports:
+          - 1433:1433
+    steps:
+    - name: Download dacpac artifact
+      uses: actions/download-artifact@v4
+      with:
+        name: dacpac
+    - name: Install SqlPackage
+      run: |
+        dotnet tool install -g microsoft.sqlpackage
+        echo "$HOME/.dotnet/tools" >> $GITHUB_PATH
+    - name: Wait for SQL Server
+      run: sleep 20
+    - name: Deploy report
+      run: >
+        sqlpackage /Action:DeployReport
+        /SourceFile:MyDatabaseProject.dacpac
+        /TargetConnectionString:"Server=localhost,1433;Database=ProjectLabDB;User Id=sa;Password=${{ secrets.SQL_SA_PASSWORD }};TrustServerCertificate=True"
+        /OutputPath:report.xml
+    - name: Publish
+      run: >
+        sqlpackage /Action:Publish
+        /SourceFile:MyDatabaseProject.dacpac
+        /TargetConnectionString:"Server=localhost,1433;Database=ProjectLabDB;User Id=sa;Password=${{ secrets.SQL_SA_PASSWORD }};TrustServerCertificate=True"
